@@ -16,16 +16,16 @@
   :root{--glass:rgba(20,25,35,0.72);--cream:#fff3d6;--wood:#7a4a24;--accent:#ffcf3f;}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
   html,body{margin:0;height:100%;background:#0d1020;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#fff;overflow:hidden;touch-action:none}
-  #stage{position:relative;height:100vh;height:100dvh;aspect-ratio:9/16;max-width:100vw;margin:0 auto;overflow:hidden;background:#264a6e}
-  @media (max-aspect-ratio:9/16){#stage{width:100vw;height:100dvh;aspect-ratio:auto}}
-  #bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .5s}
+  #stage{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:#264a6e;--u:3.75px}
+  #bgBlur{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;filter:blur(22px) brightness(.75) saturate(1.2);transition:opacity .5s}
+  #bg{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:50% 88%;transition:opacity .5s}
+  #stage.land #bg{box-shadow:6px 0 30px rgba(0,0,0,.5)}
   #bgFallback{position:absolute;inset:0;background:linear-gradient(#7ec8f0 0%,#ffd9a0 45%,#e9845b 70%,#5a3b5c 100%);display:none}
   #bgFallback.on{display:block}
   #bgFallback span{position:absolute;left:5%;bottom:8%;padding:.5em .9em;background:var(--wood);border:3px solid #3c220e;border-radius:8px;font-weight:800;font-size:clamp(14px,4.5vmin,26px);color:var(--cream);transform:rotate(-4deg)}
 
   /* HUD */
-  #hud{position:absolute;left:3%;right:3%;top:1.2%;padding:1.4% 2.5%;border-radius:16px;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.15);box-shadow:0 4px 18px rgba(0,0,0,.35);display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:clamp(11px,3.3cqw,16px)}
-  #stage{container-type:inline-size}
+  #hud{position:absolute;padding:calc(var(--u)*1.3) calc(var(--u)*2.4);border-radius:16px;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.15);box-shadow:0 4px 18px rgba(0,0,0,.35);display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:clamp(11px,calc(var(--u)*3.3),26px)}
   #lvlName{font-weight:800;font-size:1.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--cream)}
   #lvlNum{opacity:.7;font-size:.8em;font-weight:600}
   #movesBox{grid-row:1/3;grid-column:2;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#ff8a5b,#e2483d);border-radius:12px;padding:2px 10px;min-width:3.6em;border:2px solid rgba(255,255,255,.35)}
@@ -45,21 +45,22 @@
   .starMark.lit{filter:none;transform:translate(-50%,-50%) scale(1.2)}
 
   /* Board */
-  #board{position:absolute;left:50%;transform:translateX(-50%);padding:1.6%;border-radius:18px;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  #board{position:absolute;transform:translateX(-50%);padding:calc(var(--u)*1.5);border-radius:18px;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.45)}
   #cv{display:block;touch-action:none;cursor:pointer}
 
   /* Bottom-right buttons (sign stays visible bottom-left) */
   #btns{position:absolute;right:3%;bottom:2.2%;display:flex;gap:8px}
-  .rbtn{width:clamp(38px,11cqw,54px);height:clamp(38px,11cqw,54px);border-radius:50%;border:2px solid rgba(255,255,255,.4);background:var(--glass);backdrop-filter:blur(6px);color:#fff;font-size:clamp(17px,5cqw,24px);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+  .rbtn{width:clamp(38px,calc(var(--u)*11),76px);height:clamp(38px,calc(var(--u)*11),76px);border-radius:50%;border:2px solid rgba(255,255,255,.4);background:var(--glass);backdrop-filter:blur(6px);color:#fff;font-size:clamp(17px,calc(var(--u)*5),34px);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.4)}
   .rbtn:active{transform:scale(.92)}
 
-  #banner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;padding:.6em 1.2em;border-radius:14px;background:linear-gradient(#ffcf3f,#ff8a3d);color:#3a1d05;font-weight:900;font-size:clamp(18px,6.5cqw,32px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4);border:3px solid #fff;transition:all .3s cubic-bezier(.3,1.6,.5,1);white-space:nowrap;z-index:5}
+  #banner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;padding:.6em 1.2em;border-radius:14px;background:linear-gradient(#ffcf3f,#ff8a3d);color:#3a1d05;font-weight:900;font-size:clamp(18px,calc(var(--u)*6.5),48px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4);border:3px solid #fff;transition:all .3s cubic-bezier(.3,1.6,.5,1);white-space:nowrap;z-index:5}
   #banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
   /* Modals */
   .modal{position:absolute;inset:0;background:rgba(8,10,20,.55);display:none;align-items:center;justify-content:center;z-index:10;backdrop-filter:blur(2px)}
   .modal.on{display:flex}
-  .card{width:88%;max-height:88%;overflow:auto;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:5% 5%;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.5);font-size:clamp(12px,3.6cqw,17px)}
+  .card{width:min(88%,calc(var(--u)*92));max-height:90%;overflow:auto;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:5% 5%;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.5);font-size:clamp(12px,calc(var(--u)*3.6),24px)}
+  #mMap .card{width:min(94%,1100px)}
   .card h1{margin:.1em 0 .2em;font-size:2.4em;line-height:1;color:var(--accent);text-shadow:0 3px 0 #b5481f,0 6px 14px rgba(0,0,0,.5);letter-spacing:.02em}
   .card h2{margin:.2em 0 .4em;font-size:1.5em;color:var(--cream)}
   .card p{margin:.4em 0;opacity:.92;line-height:1.35}
@@ -69,7 +70,7 @@
   .bigStars{font-size:2.6em;letter-spacing:.1em;margin:.2em 0}
   .bigStars span{display:inline-block;filter:grayscale(1) brightness(.5);transform:scale(.6);transition:all .4s cubic-bezier(.3,1.8,.5,1)}
   .bigStars span.lit{filter:none;transform:scale(1)}
-  #mapGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:.6em}
+  #mapGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(88px,calc(var(--u)*25),170px),1fr));gap:8px;margin-top:.6em}
   .lvl{position:relative;aspect-ratio:9/13;border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,.3);cursor:pointer;background:#345 center/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;text-align:left}
   .lvl .inf{background:linear-gradient(transparent,rgba(0,0,0,.85));padding:18% 6% 6%}
   .lvl .n{font-weight:900;font-size:1.35em;line-height:1;color:var(--accent)}
@@ -88,6 +89,7 @@
 </head>
 <body>
 <div id="stage">
+  <img id="bgBlur" alt="">
   <img id="bg" alt="">
   <div id="bgFallback"><span id="fbName"></span></div>
 
@@ -254,16 +256,44 @@ const $ = id => document.getElementById(id);
 const stage=$("stage"), cv=$("cv"), ctx=cv.getContext("2d"), boardEl=$("board"), bgEl=$("bg");
 let CS = 50, DPR = 1;
 
+/* Responsive layout.
+   Portrait (phones, iPad upright): the picture fills the screen, HUD on top, board as big as fits
+   while keeping the bottom ~22% free for the neighbourhood sign and buttons.
+   Landscape (iPad sideways): the full picture is a portrait panel on the left (sign visible),
+   with a blurred copy filling the screen; HUD + board use the space on the right. */
 function layout(){
-  const W = stage.clientWidth, H = stage.clientHeight;
-  const hudH = $("hud").offsetHeight + H*0.012;
-  const size = Math.floor(Math.min(W*0.92, H*0.56));
+  const W = stage.clientWidth, H = stage.clientHeight, land = W > H*1.05;
+  stage.classList.toggle("land", land);
+  let areaL = 0, areaW = W;
+  if(land){ const pw = Math.round(Math.min(H*9/16, W*0.42)); bgEl.style.width = pw+"px"; areaL = pw; areaW = W-pw; }
+  else bgEl.style.width = "100%";
+  const u = Math.min(areaW, H*0.62)/100;
+  stage.style.setProperty("--u", u+"px");
+  const hud = $("hud"), gap = Math.max(8, H*0.012), pad = u*1.5*2;
+  const btnSz = Math.max(38, Math.min(76, u*11));
+  // pass 1: measure HUD at a provisional width
+  hud.style.width = Math.min(areaW*0.94, 980) + "px";
+  let hudH = hud.offsetHeight;
+  const reserve = land ? btnSz + gap*2 : Math.max(btnSz + gap*2, H*0.22);
+  let size = Math.floor(Math.min(areaW*0.94 - pad, H - gap*3 - hudH - reserve - pad));
+  size = Math.max(200, size);
+  // pass 2: HUD matches the board width
+  const outer = size + pad;
+  hud.style.width = Math.max(outer, Math.min(areaW*0.94, 300)) + "px";
+  hudH = hud.offsetHeight;
+  let top = gap;
+  if(land) top = Math.max(gap, (H - reserve*0.5 - (hudH + gap + outer)) / 2);
+  const cx = areaL + areaW/2;
+  hud.style.left = (cx - hud.offsetWidth/2) + "px"; hud.style.top = top + "px";
   CS = size / N; DPR = Math.min(window.devicePixelRatio||1, 2.5);
   cv.style.width = cv.style.height = size + "px";
   cv.width = cv.height = Math.round(size*DPR);
-  boardEl.style.top = (hudH + H*0.012) + "px";
+  boardEl.style.left = cx + "px";
+  boardEl.style.top = (top + hudH + gap) + "px";
 }
 window.addEventListener("resize", layout);
+window.addEventListener("orientationchange", ()=>setTimeout(layout, 150));
+if(window.visualViewport) visualViewport.addEventListener("resize", layout);
 
 /* ---------------- Game state ---------------- */
 let L = null, levelIdx = 0;
@@ -801,6 +831,7 @@ function closeAll(){ document.querySelectorAll(".modal").forEach(m=>m.classList.
 function setBackground(i){
   const fb=$("bgFallback"); fb.classList.remove("on");
   bgEl.style.opacity = 0;
+  const blur = $("bgBlur"); blur.src = bgUrl(i);
   bgEl.onload = ()=>{ bgEl.style.opacity = 1; };
   bgEl.onerror = ()=>{ fb.classList.add("on"); $("fbName").textContent = LEVELS[i].name; };
   bgEl.src = bgUrl(i);
