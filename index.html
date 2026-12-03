@@ -19,13 +19,13 @@
   #stage{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:#264a6e;--u:3.75px}
   #bgBlur{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;filter:blur(22px) brightness(.75) saturate(1.2);transition:opacity .5s}
   #bg{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:50% 88%;transition:opacity .5s}
-  #stage.land #bg{box-shadow:6px 0 30px rgba(0,0,0,.5)}
+  #stage.land #bg{box-shadow:6px 0 30px rgba(0,0,0,.5);object-position:0% 88%}
   #bgFallback{position:absolute;inset:0;background:linear-gradient(#7ec8f0 0%,#ffd9a0 45%,#e9845b 70%,#5a3b5c 100%);display:none}
   #bgFallback.on{display:block}
   #bgFallback span{position:absolute;left:5%;bottom:8%;padding:.5em .9em;background:var(--wood);border:3px solid #3c220e;border-radius:8px;font-weight:800;font-size:clamp(14px,4.5vmin,26px);color:var(--cream);transform:rotate(-4deg)}
 
   /* HUD */
-  #hud{position:absolute;padding:calc(var(--u)*1.3) calc(var(--u)*2.4);border-radius:16px;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.15);box-shadow:0 4px 18px rgba(0,0,0,.35);display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:clamp(11px,calc(var(--u)*3.3),26px)}
+  #hud{position:absolute;padding:calc(var(--hu,3.75px)*1.3) calc(var(--hu,3.75px)*2.4);border-radius:16px;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.15);box-shadow:0 4px 18px rgba(0,0,0,.35);display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:clamp(11px,calc(var(--hu,3.75px)*3.3),26px)}
   #lvlName{font-weight:800;font-size:1.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--cream)}
   #lvlNum{opacity:.7;font-size:.8em;font-weight:600}
   #movesBox{grid-row:1/3;grid-column:2;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#ff8a5b,#e2483d);border-radius:12px;padding:2px 10px;min-width:3.6em;border:2px solid rgba(255,255,255,.35)}
@@ -45,12 +45,12 @@
   .starMark.lit{filter:none;transform:translate(-50%,-50%) scale(1.2)}
 
   /* Board */
-  #board{position:absolute;transform:translateX(-50%);padding:calc(var(--u)*1.5);border-radius:18px;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  #board{position:absolute;transform:translateX(-50%);padding:clamp(4px,calc(var(--hu,3.75px)*1),10px);border-radius:18px;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.45)}
   #cv{display:block;touch-action:none;cursor:pointer}
 
   /* Bottom-right buttons (sign stays visible bottom-left) */
   #btns{position:absolute;right:3%;bottom:2.2%;display:flex;gap:8px}
-  .rbtn{width:clamp(38px,calc(var(--u)*11),76px);height:clamp(38px,calc(var(--u)*11),76px);border-radius:50%;border:2px solid rgba(255,255,255,.4);background:var(--glass);backdrop-filter:blur(6px);color:#fff;font-size:clamp(17px,calc(var(--u)*5),34px);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+  .rbtn{width:clamp(38px,calc(var(--hu,3.75px)*11),72px);height:clamp(38px,calc(var(--hu,3.75px)*11),72px);border-radius:50%;border:2px solid rgba(255,255,255,.4);background:var(--glass);backdrop-filter:blur(6px);color:#fff;font-size:clamp(17px,calc(var(--hu,3.75px)*5),32px);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.4)}
   .rbtn:active{transform:scale(.92)}
 
   #banner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;padding:.6em 1.2em;border-radius:14px;background:linear-gradient(#ffcf3f,#ff8a3d);color:#3a1d05;font-weight:900;font-size:clamp(18px,calc(var(--u)*6.5),48px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4);border:3px solid #fff;transition:all .3s cubic-bezier(.3,1.6,.5,1);white-space:nowrap;z-index:5}
@@ -257,39 +257,46 @@ const stage=$("stage"), cv=$("cv"), ctx=cv.getContext("2d"), boardEl=$("board"),
 let CS = 50, DPR = 1;
 
 /* Responsive layout.
-   Portrait (phones, iPad upright): the picture fills the screen, HUD on top, board as big as fits
-   while keeping the bottom ~22% free for the neighbourhood sign and buttons.
-   Landscape (iPad sideways): the full picture is a portrait panel on the left (sign visible),
-   with a blurred copy filling the screen; HUD + board use the space on the right. */
+   Portrait (phones, iPad upright): picture fills the screen, HUD on top, board nearly full width,
+   bottom strip kept free for the neighbourhood sign and buttons.
+   Landscape (iPad sideways): picture is a panel on the left holding the HUD and buttons;
+   the board uses the full screen height on the right. */
 function layout(){
   const W = stage.clientWidth, H = stage.clientHeight, land = W > H*1.05;
   stage.classList.toggle("land", land);
-  let areaL = 0, areaW = W;
-  if(land){ const pw = Math.round(Math.min(H*9/16, W*0.42)); bgEl.style.width = pw+"px"; areaL = pw; areaW = W-pw; }
-  else bgEl.style.width = "100%";
-  const u = Math.min(areaW, H*0.62)/100;
-  stage.style.setProperty("--u", u+"px");
-  const hud = $("hud"), gap = Math.max(8, H*0.012), pad = u*1.5*2;
-  const btnSz = Math.max(38, Math.min(76, u*11));
-  // pass 1: measure HUD at a provisional width
-  hud.style.width = Math.min(areaW*0.94, 980) + "px";
-  let hudH = hud.offsetHeight;
-  const reserve = land ? btnSz + gap*2 : Math.max(btnSz + gap*2, H*0.22);
-  let size = Math.floor(Math.min(areaW*0.94 - pad, H - gap*3 - hudH - reserve - pad));
+  const hud = $("hud"), btns = $("btns"), gap = Math.max(8, Math.min(W,H)*0.012);
+  stage.style.setProperty("--u", Math.min(land ? W*0.55 : W, H*0.62)/100 + "px");
+  let size, bx, by;
+  if(land){
+    let outer = Math.min(H - gap*2, W*0.72);
+    const pw = Math.round(Math.max(W*0.24, Math.min(H*9/16, W - outer - gap*3)));
+    outer = Math.min(outer, W - pw - gap*2);
+    bgEl.style.width = pw + "px";
+    const hu = Math.min(pw, 420)/85;
+    stage.style.setProperty("--hu", hu + "px");
+    hud.style.width = (pw - gap*2) + "px"; hud.style.left = gap + "px"; hud.style.top = gap + "px";
+    btns.style.cssText = `left:${gap}px;top:${gap*2 + hud.offsetHeight}px;right:auto;bottom:auto`;
+    const pad = parseFloat(getComputedStyle(boardEl).paddingLeft)*2;
+    size = Math.floor(outer - pad);
+    bx = pw + (W - pw)/2; by = (H - outer)/2;
+  } else {
+    bgEl.style.width = "100%";
+    stage.style.setProperty("--hu", Math.min(W, H*0.62)/100 + "px");
+    btns.style.cssText = "";
+    const pad = parseFloat(getComputedStyle(boardEl).paddingLeft)*2;
+    const hudW = Math.min(W - gap*2, 1000);
+    hud.style.width = hudW + "px"; hud.style.left = (W - hudW)/2 + "px"; hud.style.top = gap + "px";
+    const hudH = hud.offsetHeight;
+    const btnSz = btns.offsetHeight || 54;
+    const reserve = Math.max(btnSz + gap*2, H*0.16);
+    size = Math.floor(Math.min(W - gap*2 - pad, H - gap*3 - hudH - reserve - pad));
+    bx = W/2; by = gap*2 + hudH;
+  }
   size = Math.max(200, size);
-  // pass 2: HUD matches the board width
-  const outer = size + pad;
-  hud.style.width = Math.max(outer, Math.min(areaW*0.94, 300)) + "px";
-  hudH = hud.offsetHeight;
-  let top = gap;
-  if(land) top = Math.max(gap, (H - reserve*0.5 - (hudH + gap + outer)) / 2);
-  const cx = areaL + areaW/2;
-  hud.style.left = (cx - hud.offsetWidth/2) + "px"; hud.style.top = top + "px";
   CS = size / N; DPR = Math.min(window.devicePixelRatio||1, 2.5);
   cv.style.width = cv.style.height = size + "px";
   cv.width = cv.height = Math.round(size*DPR);
-  boardEl.style.left = cx + "px";
-  boardEl.style.top = (top + hudH + gap) + "px";
+  boardEl.style.left = bx + "px"; boardEl.style.top = by + "px";
 }
 window.addEventListener("resize", layout);
 window.addEventListener("orientationchange", ()=>setTimeout(layout, 150));
@@ -702,7 +709,7 @@ function drawPiece(t, cx, cy, size, now){
     return;
   }
   const im = pieceImg[k];
-  if(imgOk(im)) ctx.drawImage(im, cx-size*.47, cy-size*.47, size*.94, size*.94);
+  if(imgOk(im)) ctx.drawImage(im, cx-size*.495, cy-size*.495, size*.99, size*.99);
   else { // vector fallback
     const g = ctx.createRadialGradient(cx-size*.15,cy-size*.18,size*.05,cx,cy,size*.45);
     g.addColorStop(0,"#fff"); g.addColorStop(.25,PIECES[k].color); g.addColorStop(1,shade(PIECES[k].color,-.35));
